@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Obeya War Room — Habitat Project B3.128</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a3558; --navy-light: #1e4272; --orange: #e84e1b;
+    --teal: #5db8c8; --teal-light: #7ecfdc; --white: #fff;
+    --off-white: #f0f3f8; --gray: #dde3ec; --gray-dark: #6b7a8d;
+    --text: #1a2e45; --green: #27ae60; --yellow: #f39c12; --red: #e74c3c;
+    --header-h: 58px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; font-family: 'Open Sans', sans-serif; background: var(--off-white); color: var(--text); }
+
+  /* HEADER */
+  header {
+    background: var(--navy); height: var(--header-h); padding: 0 1.5rem;
+    display: flex; align-items: center; gap: 1.2rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25); position: relative; z-index: 10;
+  }
+  .logo-area { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+  .logo-img-wrap { background: white; border-radius: 6px; padding: 3px 8px; display: flex; align-items: center; height: 36px; }
+  .logo-img { height: 26px; display: block; }
+  .logo-text-fallback { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.4rem; color: white; display: none; }
+  .logo-text-fallback em { color: var(--teal); font-style: normal; }
+  .hd { width: 2px; height: 26px; background: rgba(255,255,255,0.25); border-radius: 2px; }
+  header h1 { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 0.95rem; color: white; letter-spacing: 0.05em; text-transform: uppercase; }
+  header h1 span { color: var(--teal); }
+  .header-right { margin-left: auto; display: flex; gap: 0.7rem; }
+  .hbtn { display: flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22); color: white; padding: 0.38rem 0.85rem; border-radius: 6px; cursor: pointer; font-family: 'Open Sans', sans-serif; font-size: 0.78rem; font-weight: 600; transition: background 0.2s; }
+  .hbtn:hover { background: rgba(255,255,255,0.2); }
+  #backBtn { display: none; }
+  #backBtn.visible { display: flex; }
+
+  /* CANVAS */
+  .canvas { height: calc(100vh - var(--header-h)); display: flex; overflow: hidden; }
+
+  /* ── HOME VIEW ── */
+  #home-view { display: flex; width: 100%; height: 100%; }
+
+  /* Left: 4-col groups + bottom row (3 groups + QR slot) */
+  .groups-area {
+    flex: 1; padding: 0.9rem 0.7rem 0.7rem 1rem;
+    display: flex; flex-direction: column; gap: 0.7rem; overflow: hidden;
+  }
+  .groups-row-top { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; flex: 1; min-height: 0; }
+  /* Bottom row: 3 group cards + 1 QR slot, same 4-col grid */
+  .groups-row-bottom { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; flex: 1; min-height: 0; }
+
+  /* Group card */
+  .group-card {
+    background: var(--white); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 2px 10px rgba(26,53,88,0.1); cursor: pointer;
+    border: 2px solid transparent; transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+    display: flex; flex-direction: column; animation: fadeUp 0.35s ease both; min-height: 0;
+  }
+  .group-card:hover { transform: translateY(-3px); box-shadow: 0 6px 22px rgba(26,53,88,0.17); border-color: var(--teal); }
+  .card-header { background: var(--navy); padding: 0.48rem 0.8rem; display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0; }
+  .card-header h3 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.8rem; color: white; }
+  .group-num { background: var(--orange); color: white; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 0.68rem; border-radius: 50%; width: 19px; height: 19px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .card-photo { width: 100%; height: 160px; object-fit: cover; display: block; flex-shrink: 0; }
+  .card-photo-placeholder { width: 100%; height: 160px; background: linear-gradient(135deg, #1e4272, #2a5a8a); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; color: rgba(255,255,255,0.3); font-family: 'Montserrat', sans-serif; font-weight: 800; letter-spacing: 0.05em; }
+  .card-body { padding: 0.5rem 0.75rem; flex: 1; display: flex; flex-direction: column; gap: 0.2rem; min-height: 0; overflow: hidden; }
+  .card-project-name { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.78rem; color: var(--navy); flex-shrink: 0; }
+  .card-problematic { font-size: 0.63rem; color: var(--gray-dark); line-height: 1.42; flex: 1; overflow: hidden; }
+  .progress-area { flex-shrink: 0; padding-top: 0.3rem; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.6rem; font-weight: 600; color: var(--gray-dark); margin-bottom: 0.2rem; }
+  .progress-bar { height: 5px; background: var(--gray); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 99px; }
+
+  /* QR slot — same size as a group card */
+  .qr-slot {
+    background: var(--navy); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 2px 10px rgba(26,53,88,0.15);
+    display: flex; flex-direction: column; min-height: 0;
+    animation: fadeUp 0.35s ease 0.3s both;
+  }
+  .qr-slot-header { background: rgba(255,255,255,0.07); padding: 0.48rem 0.8rem; flex-shrink: 0; }
+  .qr-slot-header h3 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.72rem; color: var(--teal-light); text-transform: uppercase; letter-spacing: 0.05em; }
+  .qr-slot-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem; min-height: 0; }
+  .qr-img-box { background: white; border-radius: 8px; padding: 5px; flex-shrink: 0; }
+  .qr-img-box img, .qr-img-box svg { width: 150px; height: 150px; display: block; border-radius: 4px; }
+  .qr-caption { font-size: 0.6rem; color: rgba(255,255,255,0.72); text-align: center; line-height: 1.5; }
+  .qr-caption strong { color: white; display: block; font-size: 0.65rem; margin-bottom: 0.15rem; }
+
+  .last-upd { font-size: 0.6rem; color: var(--gray-dark); text-align: right; flex-shrink: 0; }
+
+  /* Right side panel — fixed width, full height, no overflow */
+  .side-panel {
+    width: 285px; flex-shrink: 0; padding: 0.9rem 1rem 0.7rem 0.4rem;
+    display: flex; flex-direction: column; gap: 0.55rem; overflow: hidden;
+    height: 100%;
+  }
+  .panel-card { background: var(--navy); border-radius: 12px; padding: 0.75rem 1rem; color: white; flex-shrink: 0; }
+  .panel-card.teal { background: var(--teal); }
+  .panel-card h2 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--teal-light); margin-bottom: 0.35rem; }
+  .panel-card.teal h2 { color: rgba(255,255,255,0.85); }
+  .panel-card p { font-size: 0.8rem; line-height: 1.6; color: rgba(255,255,255,0.9); }
+  .deadline-val { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.7rem; color: white; line-height: 1; text-align: center; }
+  .deadline-sub { font-size: 0.63rem; opacity: 0.85; text-align: center; margin-top: 0.1rem; }
+
+  /* KPI card — fills remaining space exactly */
+  .kpi-card { background: var(--navy); border-radius: 12px; padding: 0.75rem 1rem; color: white; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .kpi-card h2 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--teal-light); margin-bottom: 0.4rem; flex-shrink: 0; }
+
+  /* Individual KPI rows — space evenly to fill card */
+  .kpi-rows { display: flex; flex-direction: column; justify-content: space-between; flex: 1; gap: 0.35rem; }
+
+  /* Big KPI with bar */
+  .kpi-big { background: rgba(255,255,255,0.06); border-radius: 9px; padding: 0.55rem 0.75rem; }
+  .kpi-big-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.3rem; }
+  .kpi-big-label { font-size: 0.6rem; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-big-val { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.15rem; }
+  .kpi-bar { height: 5px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
+  .kpi-bar-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+
+  /* Small KPI row: 2 side by side */
+  .kpi-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .kpi-small { background: rgba(255,255,255,0.06); border-radius: 9px; padding: 0.5rem 0.7rem; }
+  .kpi-small-val { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1rem; }
+  .kpi-small-label { font-size: 0.58rem; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.15rem; }
+
+  /* Donut mini */
+  .kpi-donut-row { display: flex; align-items: center; gap: 0.7rem; background: rgba(255,255,255,0.06); border-radius: 9px; padding: 0.5rem 0.75rem; }
+  .mini-donut-wrap { position: relative; width: 44px; height: 44px; flex-shrink: 0; }
+  .mini-donut-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .mini-donut-bg { fill: none; stroke: rgba(255,255,255,0.12); stroke-width: 10; }
+  .mini-donut-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dasharray 1s ease; }
+  .mini-donut-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 0.65rem; }
+  .kpi-donut-info { flex: 1; }
+  .kpi-donut-val { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1rem; }
+  .kpi-donut-label { font-size: 0.58rem; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.1rem; }
+  .kpi-donut-sub { font-size: 0.6rem; color: rgba(255,255,255,0.4); margin-top: 0.08rem; }
+
+  /* Loading */
+  .loading-state { display: flex; align-items: center; justify-content: center; flex: 1; flex-direction: column; gap: 1rem; color: var(--gray-dark); }
+  .spinner { width: 32px; height: 32px; border: 4px solid var(--gray); border-top-color: var(--teal); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── DETAIL VIEW ── */
+  #detail-view { display: none; width: 100%; height: 100%; flex-direction: column; overflow: hidden; }
+  #detail-view.active { display: flex; }
+  .detail-hero { height: 148px; flex-shrink: 0; position: relative; background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 60%, var(--teal) 100%); }
+  .detail-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; display: none; }
+  .hero-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 0.9rem 1.5rem; }
+  .hero-badge { background: var(--orange); color: white; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.24rem 0.78rem; border-radius: 5px; display: inline-block; margin-bottom: 0.28rem; width: fit-content; }
+  .hero-title { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.4rem; color: white; text-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+  .hero-members { font-size: 0.72rem; color: rgba(255,255,255,0.8); font-style: italic; margin-top: 0.15rem; }
+  .detail-body { flex: 1; display: grid; grid-template-columns: 1fr 250px; gap: 0.9rem; padding: 0.9rem 1rem; overflow: hidden; min-height: 0; }
+  .detail-left { display: flex; flex-direction: column; gap: 0.75rem; overflow: hidden; min-height: 0; }
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; flex-shrink: 0; }
+  .info-card { background: var(--white); border-radius: 10px; padding: 0.68rem 0.85rem; box-shadow: 0 1px 6px rgba(26,53,88,0.08); border-left: 4px solid var(--teal); }
+  .info-card.orange { border-left-color: var(--orange); }
+  .info-card.navy { border-left-color: var(--navy); }
+  .info-card h4 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-dark); margin-bottom: 0.35rem; }
+  .info-card p { font-size: 0.82rem; line-height: 1.55; color: var(--text); max-height: 82px; overflow: hidden; }
+  .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; flex: 1; overflow: hidden; min-height: 0; }
+  .kanban-col { background: var(--navy); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .kanban-hdr { padding: 0.48rem 0.72rem; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.67rem; color: white; text-transform: uppercase; letter-spacing: 0.06em; display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
+  .kanban-hdr.todo { background: var(--navy); }
+  .kanban-hdr.inp { background: var(--orange); }
+  .kanban-hdr.done { background: var(--green); }
+  .kdot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.55); }
+  .kcnt { margin-left: auto; background: rgba(255,255,255,0.18); border-radius: 99px; padding: 0.06rem 0.38rem; font-size: 0.6rem; }
+  .kanban-body { background: white; padding: 0.5rem; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.28rem; }
+  .kanban-body::-webkit-scrollbar { width: 3px; }
+  .kanban-body::-webkit-scrollbar-thumb { background: var(--gray); border-radius: 99px; }
+  .kitem { background: var(--off-white); border-radius: 5px; padding: 0.36rem 0.52rem; font-size: 0.67rem; line-height: 1.38; color: var(--text); border-left: 3px solid var(--gray); }
+  .kanban-col:nth-child(2) .kitem { border-left-color: var(--orange); }
+  .kanban-col:nth-child(3) .kitem { border-left-color: var(--green); }
+  .kempty { color: #bbb; font-size: 0.65rem; font-style: italic; text-align: center; padding: 0.5rem; }
+  .detail-right { display: flex; flex-direction: column; gap: 0.75rem; overflow: hidden; min-height: 0; }
+  .d-card { background: var(--white); border-radius: 12px; padding: 0.85rem; box-shadow: 0 1px 8px rgba(26,53,88,0.09); flex-shrink: 0; }
+  .d-card h3 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-dark); margin-bottom: 0.6rem; }
+  .donut-wrap { position: relative; width: 92px; height: 92px; margin: 0 auto 0.55rem; }
+  .donut-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .donut-bg { fill: none; stroke: var(--gray); stroke-width: 12; }
+  .donut-fill { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dasharray 1s ease; }
+  .donut-txt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .donut-pct { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.05rem; color: var(--navy); }
+  .donut-lbl { font-size: 0.55rem; color: var(--gray-dark); font-weight: 600; text-transform: uppercase; }
+  .budget-amts { display: flex; justify-content: center; gap: 0.7rem; font-size: 0.67rem; }
+  .b-spent { color: var(--orange); font-weight: 700; }
+  .b-total { color: var(--gray-dark); }
+  .big-bar { height: 9px; background: var(--gray); border-radius: 99px; overflow: hidden; margin-bottom: 0.32rem; }
+  .big-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+  .big-pct { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.4rem; color: var(--navy); text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area" onclick="showHome()">
+    <div class="logo-img-wrap">
+      <img class="logo-img" src="https://www.icam.fr/wp-content/themes/icam/icam_img/logo.svg" alt="icam"
+           onerror="this.parentElement.style.display='none';document.querySelector('.logo-text-fallback').style.display='block'">
+    </div>
+    <div class="logo-text-fallback"><em>i</em>cam</div>
+  </div>
+  <div class="hd"></div>
+  <h1>OBEYA WAR ROOM — <span>HABITAT PROJECT B3.128</span></h1>
+  <div class="header-right">
+    <button class="hbtn" id="backBtn" onclick="showHome()">← Back</button>
+    <button class="hbtn" onclick="loadData()">↻ Refresh</button>
+  </div>
+</header>
+
+<div class="canvas">
+
+  <!-- HOME VIEW -->
+  <div id="home-view">
+    <div id="loading-home" class="loading-state">
+      <div class="spinner"></div><span>Loading data…</span>
+    </div>
+    <div id="home-content" style="display:contents">
+      <div class="groups-area">
+        <div class="groups-row-top" id="groups-top"></div>
+        <div class="groups-row-bottom" id="groups-bottom">
+          <!-- groups 5,6,7 will be injected here, then QR slot -->
+          <div class="qr-slot" id="qr-slot">
+            <div class="qr-slot-header"><h3>💬 Q&amp;A</h3></div>
+            <div class="qr-slot-body">
+              <div class="qr-img-box" id="qr-container">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="5" y="5" width="35" height="35" rx="4" fill="none" stroke="#1a3558" stroke-width="5"/>
+                  <rect x="15" y="15" width="15" height="15" rx="2" fill="#1a3558"/>
+                  <rect x="60" y="5" width="35" height="35" rx="4" fill="none" stroke="#1a3558" stroke-width="5"/>
+                  <rect x="70" y="15" width="15" height="15" rx="2" fill="#1a3558"/>
+                  <rect x="5" y="60" width="35" height="35" rx="4" fill="none" stroke="#1a3558" stroke-width="5"/>
+                  <rect x="15" y="70" width="15" height="15" rx="2" fill="#1a3558"/>
+                  <rect x="60" y="60" width="8" height="8" fill="#1a3558"/><rect x="72" y="60" width="8" height="8" fill="#1a3558"/>
+                  <rect x="84" y="60" width="8" height="8" fill="#1a3558"/><rect x="60" y="72" width="8" height="8" fill="#1a3558"/>
+                  <rect x="72" y="72" width="20" height="8" fill="#1a3558"/><rect x="60" y="84" width="20" height="8" fill="#1a3558"/>
+                  <rect x="84" y="84" width="8" height="8" fill="#1a3558"/>
+                  <rect x="45" y="5" width="8" height="8" fill="#1a3558"/><rect x="45" y="17" width="8" height="8" fill="#1a3558"/>
+                  <rect x="45" y="29" width="8" height="8" fill="#1a3558"/><rect x="45" y="45" width="8" height="8" fill="#1a3558"/>
+                  <rect x="5" y="45" width="8" height="8" fill="#1a3558"/><rect x="17" y="45" width="8" height="8" fill="#1a3558"/>
+                  <rect x="29" y="45" width="8" height="8" fill="#1a3558"/><rect x="45" y="57" width="8" height="8" fill="#1a3558"/>
+                  <rect x="45" y="69" width="8" height="8" fill="#1a3558"/><rect x="45" y="81" width="8" height="8" fill="#1a3558"/>
+                </svg>
+              </div>
+              <div class="qr-caption">
+                <strong>Share your feedback!</strong>
+                Scan to comment or ask a question.
+                <span id="qr-tip" style="display:block;margin-top:0.3rem;color:var(--teal-light);font-size:0.56rem">⚠ Add Google Form URL to activate</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="last-upd" id="last-updated"></div>
+      </div>
+
+      <!-- RIGHT SIDE PANEL -->
+      <div class="side-panel">
+        <div class="panel-card">
+          <h2>📋 Project Context</h2>
+          <p id="context-text">Loading…</p>
+        </div>
+        <div class="panel-card teal">
+          <h2>⏱ Time Left</h2>
+          <div class="deadline-val" id="deadline-value">—</div>
+          <div class="deadline-sub">before May 13, 2026</div>
+        </div>
+        <div class="kpi-card">
+          <h2>📊 Key Indicators</h2>
+          <div class="kpi-rows">
+
+            <!-- 1. Avg progress with bar -->
+            <div class="kpi-big" style="flex:1;display:flex;flex-direction:column;justify-content:center">
+              <div class="kpi-big-top">
+                <span class="kpi-big-label">Average Progress</span>
+                <span class="kpi-big-val" id="kpi-avg-val" style="color:var(--teal-light)">—</span>
+              </div>
+              <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-avg-bar" style="width:0%;background:linear-gradient(90deg,var(--teal),var(--teal-light))"></div></div>
+            </div>
+
+            <!-- 2. Total budget used with donut -->
+            <div class="kpi-donut-row" style="flex:1">
+              <div class="mini-donut-wrap">
+                <svg class="mini-donut-svg" viewBox="0 0 100 100">
+                  <circle class="mini-donut-bg" cx="50" cy="50" r="38"/>
+                  <circle class="mini-donut-fill" id="kpi-budget-donut" cx="50" cy="50" r="38" stroke="var(--orange)"/>
+                </svg>
+                <div class="mini-donut-txt" id="kpi-budget-donut-pct" style="color:var(--orange)">—</div>
+              </div>
+              <div class="kpi-donut-info">
+                <div class="kpi-donut-val" id="kpi-budget-val" style="color:#fbb366">—</div>
+                <div class="kpi-donut-label">Total Budget Used</div>
+                <div class="kpi-donut-sub" id="kpi-budget-sub"></div>
+              </div>
+            </div>
+
+            <!-- 3. Avg budget per group with bar -->
+            <div class="kpi-big" style="flex:1;display:flex;flex-direction:column;justify-content:center">
+              <div class="kpi-big-top">
+                <span class="kpi-big-label">Avg Budget / Group</span>
+                <span class="kpi-big-val" id="kpi-avg-budget" style="color:#fbb366">—</span>
+              </div>
+              <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-avg-budget-bar" style="width:0%;background:linear-gradient(90deg,var(--orange),#fbb366)"></div></div>
+            </div>
+
+            <!-- 4. Tasks completed with bar -->
+            <div class="kpi-big" style="flex:1;display:flex;flex-direction:column;justify-content:center">
+              <div class="kpi-big-top">
+                <span class="kpi-big-label">Tasks Completed</span>
+                <span class="kpi-big-val" id="kpi-tasks-val" style="color:#4ade80">—</span>
+              </div>
+              <div class="kpi-bar"><div class="kpi-bar-fill" id="kpi-tasks-bar" style="width:0%;background:linear-gradient(90deg,#27ae60,#4ade80)"></div></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div id="detail-view">
+    <div class="detail-hero">
+      <img id="detail-hero-img" src="" alt="">
+      <div class="hero-overlay">
+        <div class="hero-badge" id="detail-badge"></div>
+        <div class="hero-title" id="detail-title"></div>
+        <div class="hero-members" id="detail-members"></div>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-left">
+        <div class="info-grid">
+          <div class="info-card"><h4>🔍 Problem Statement</h4><p id="detail-problematic"></p></div>
+          <div class="info-card orange"><h4>📋 Project Explanation</h4><p id="detail-explanation"></p></div>
+          <div class="info-card navy"><h4>🎯 Goal Expectation</h4><p id="detail-goal"></p></div>
+        </div>
+        <div class="kanban">
+          <div class="kanban-col">
+            <div class="kanban-hdr todo"><div class="kdot"></div>To Do<span class="kcnt" id="count-todo"></span></div>
+            <div class="kanban-body" id="kanban-todo"></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-hdr inp"><div class="kdot"></div>In Progress<span class="kcnt" id="count-inprogress"></span></div>
+            <div class="kanban-body" id="kanban-inprogress"></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-hdr done"><div class="kdot"></div>Done<span class="kcnt" id="count-done"></span></div>
+            <div class="kanban-body" id="kanban-done"></div>
+          </div>
+        </div>
+      </div>
+      <div class="detail-right">
+        <div class="d-card" style="text-align:center">
+          <h3>💰 Budget</h3>
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 100 100">
+              <circle class="donut-bg" cx="50" cy="50" r="38"/>
+              <circle class="donut-fill" id="donut-fill" cx="50" cy="50" r="38"/>
+            </svg>
+            <div class="donut-txt"><div class="donut-pct" id="budget-pct">—</div><div class="donut-lbl">used</div></div>
+          </div>
+          <div class="budget-amts"><span class="b-spent" id="budget-spent"></span><span class="b-total" id="budget-total"></span></div>
+        </div>
+        <div class="d-card">
+          <h3>📈 Group Progress</h3>
+          <div class="big-bar"><div class="big-fill" id="detail-progress-fill" style="width:0%"></div></div>
+          <div class="big-pct" id="detail-progress-pct">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQBzf3AhzybeIR-s4P_-QNZ_NCoalMHf9iEaqta0geKswtw5TCy2LorNa8xEC3BtNA5zez7zf5oBaao/pub?gid=0&single=true&output=csv';
+const DEADLINE = new Date('2026-05-13T23:59:59');
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScOLOTYIm_7OMFpK5npQ_jJAohXdgXLhqp03qwNados5NmdBg/viewform?usp=publish-editor';
+let groups = [];
+
+function weeksLeft(){const d=DEADLINE-new Date();if(d<=0)return'0 weeks';const w=Math.ceil(d/(1000*60*60*24*7));return w+(w===1?' week':' weeks');}
+
+function parseCSV(text){
+  text=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  const rows=[];let r=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'&&text[i+1]==='"'){f+='"';i++;continue;}if(c==='"'){q=false;continue;}f+=c;continue;}if(c==='"'){q=true;continue;}if(c===','){r.push(f);f='';continue;}if(c==='\n'){r.push(f);rows.push(r);r=[];f='';continue;}f+=c;}
+  if(f!==''||r.length){r.push(f);rows.push(r);}return rows;
+}
+const cv=(r,n)=>r&&r[n]?r[n].trim():'';
+function driveUrl(u){if(!u)return'';if(u.includes('drive.google.com/uc'))return u;const m=u.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);if(m)return`https://drive.google.com/uc?export=view&id=${m[1]}`;return u;}
+
+function extractGroups(rows){
+  const starts=rows.reduce((a,r,i)=>{if(r[1]&&/^Groupe\s*\d+/i.test(r[1].trim()))a.push(i);return a;},[]);
+  return starts.map((start,gi)=>{
+    const end=gi+1<starts.length?starts[gi+1]:rows.length;
+    const block=rows.slice(start,end);
+    const groupName=rows[start][1].trim(),groupNum=groupName.match(/\d+/)?.[0]||'';
+    let projectName='',teamMembers='',photo='',todo='',inprogress='',done='',problematic='',budget='',progression='',explanation='',goalExpectation='';
+    for(const r of block){
+      const c2=cv(r,2).toLowerCase().replace(/[-\s]/g,''),c4=cv(r,4).toLowerCase().replace(/[-\s]/g,'');
+      if(c2==='projectname')projectName=cv(r,3);
+      if(c2==='teammember'||c2==='teammembers')teamMembers=cv(r,3);
+      if(c2==='photourl'||c2==='photo'){
+        const raw=cv(r,3);
+        if(raw&&raw.startsWith('http')) photo=driveUrl(raw);
+        else if(raw&&raw.length>0&&raw!=='Logo-icam.png') photo=raw;
+      }
+      if(c2.includes('progression')&&cv(r,3))progression=cv(r,3);
+      if(c2.includes('probl')&&cv(r,3))problematic=cv(r,3);
+      if(c2.includes('explication')){if(cv(r,3))explanation=cv(r,3);if(cv(r,4).toLowerCase().includes('goal'))goalExpectation=cv(r,5);}
+      if(c4==='todo')todo=cv(r,5);if(c4==='inprogress')inprogress=cv(r,5);if(c4==='done')done=cv(r,5);if(c4==='budget')budget=cv(r,5);
+    }
+    return{groupName,groupNum,projectName,teamMembers,photo,todo,inprogress,done,problematic,budget,progression,explanation,goalExpectation};
+  });
+}
+
+function extractGlobal(rows){let ctx='';for(const r of rows){const c2=cv(r,2).toLowerCase().replace(/[-\s]/g,'');if(c2==='context'&&cv(r,3))ctx=cv(r,3);}return{ctx};}
+
+function parseTasks(str){if(!str)return[];return str.split('\n').map(s=>s.replace(/^[-•→\s]+/,'').trim()).filter(s=>s.length>1);}
+
+function parseBudget(str){
+  if(!str)return{spent:0,total:400,pct:0};
+  let c=str.replace(/[€\s\u00a0]/g,'');const sl=c.indexOf('/');if(sl===-1)return{spent:0,total:400,pct:0};
+  const spent=parseFloat(c.substring(0,sl).replace(',','.'))||0,total=parseFloat(c.substring(sl+1).replace(',','.'))||400;
+  return{spent,total,pct:Math.min(100,Math.round(spent/total*100))};
+}
+function parseProg(str){if(!str)return null;const n=parseFloat(str.toString().replace('%','').trim());return isNaN(n)?null:n;}
+function pCol(p){return p>=70?'#27ae60':p>=40?'#f39c12':'#e74c3c';}
+
+function generateQR(url){
+  if(!url)return;
+  const c=document.getElementById('qr-container');
+  const img=document.createElement('img');
+  img.src=`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(url)}&bgcolor=ffffff&color=1a3558&qzone=1`;
+  img.style.cssText='width:150px;height:150px;display:block;border-radius:4px';
+  c.innerHTML='';c.appendChild(img);
+  const tip=document.getElementById('qr-tip');if(tip)tip.style.display='none';
+}
+
+function renderKanban(bid,cid,text){
+  const b=document.getElementById(bid),ce=document.getElementById(cid);
+  const tasks=parseTasks(text);
+  if(!tasks.length){b.innerHTML='<div class="kempty">No items</div>';if(ce)ce.textContent='0';}
+  else{b.innerHTML=tasks.map(t=>`<div class="kitem">${t}</div>`).join('');if(ce)ce.textContent=tasks.length;}
+}
+
+function renderKPIs(){
+  // Avg progress
+  const progVals=groups.map(g=>parseProg(g.progression)).filter(v=>v!==null);
+  const avg=progVals.length?Math.round(progVals.reduce((a,b)=>a+b,0)/progVals.length):0;
+  document.getElementById('kpi-avg-val').textContent=avg+'%';
+  document.getElementById('kpi-avg-bar').style.width=avg+'%';
+
+  // Budget
+  let totalSpent=0,totalBudget=0;
+  groups.forEach(g=>{const b=parseBudget(g.budget);totalSpent+=b.spent;totalBudget+=b.total;});
+  const budPct=totalBudget>0?Math.min(100,Math.round(totalSpent/totalBudget*100)):0;
+  const circ=2*Math.PI*38;
+  const dFill=document.getElementById('kpi-budget-donut');
+  dFill.style.strokeDasharray=`${budPct/100*circ} ${circ}`;
+  dFill.style.stroke=budPct>=90?'var(--red)':budPct>=75?'var(--yellow)':'var(--orange)';
+  document.getElementById('kpi-budget-donut-pct').textContent=budPct+'%';
+  document.getElementById('kpi-budget-val').textContent=Math.round(totalSpent)+'€';
+  document.getElementById('kpi-budget-sub').textContent=`out of ${Math.round(totalBudget)}€ total`;
+
+  // Tasks
+  let done=0,total=0;
+  groups.forEach(g=>{done+=parseTasks(g.done).length;total+=parseTasks(g.todo).length+parseTasks(g.inprogress).length+parseTasks(g.done).length;});
+  const taskPct=total>0?Math.round(done/total*100):0;
+  document.getElementById('kpi-tasks-val').textContent=`${done}/${total}`;
+  document.getElementById('kpi-tasks-bar').style.width=taskPct+'%';
+
+  // On track + avg budget per group
+  const onTrack=progVals.filter(v=>v>=60).length;
+  const el=document.getElementById('kpi-on-track');
+  if(el){el.textContent=onTrack+'/'+groups.length;el.style.color=onTrack>=Math.ceil(groups.length*0.7)?'#4ade80':onTrack>=Math.ceil(groups.length*0.4)?'#fbb366':'#f87171';}
+
+  const avgBudgetSpent=groups.length>0?Math.round(totalSpent/groups.length):0;
+  document.getElementById('kpi-avg-budget').textContent=avgBudgetSpent+'€';
+  document.getElementById('kpi-avg-budget-bar').style.width=budPct+'%';
+}
+
+function showGroupDetail(g){
+  document.getElementById('home-view').style.display='none';
+  document.getElementById('detail-view').classList.add('active');
+  document.getElementById('backBtn').classList.add('visible');
+  document.getElementById('detail-badge').textContent=g.groupName;
+  document.getElementById('detail-title').textContent=g.projectName||g.groupName;
+  document.getElementById('detail-members').textContent=g.teamMembers?'👥 '+g.teamMembers:'';
+  const img=document.getElementById('detail-hero-img');
+  if(g.photo&&g.photo.length>0){img.src=g.photo;img.style.display='block';}else img.style.display='none';
+  document.getElementById('detail-problematic').textContent=g.problematic||'Not specified';
+  document.getElementById('detail-explanation').textContent=g.explanation||'Not specified';
+  document.getElementById('detail-goal').textContent=g.goalExpectation||'Not specified';
+  renderKanban('kanban-todo','count-todo',g.todo);
+  renderKanban('kanban-inprogress','count-inprogress',g.inprogress);
+  renderKanban('kanban-done','count-done',g.done);
+  const b=parseBudget(g.budget);const circ=2*Math.PI*38;const fill=document.getElementById('donut-fill');
+  fill.style.strokeDasharray=`${b.pct/100*circ} ${circ}`;
+  fill.style.stroke=b.pct>=90?'var(--red)':b.pct>=75?'var(--yellow)':'var(--orange)';
+  document.getElementById('budget-pct').textContent=b.pct+'%';
+  document.getElementById('budget-spent').textContent=b.spent.toFixed(2)+'€';
+  document.getElementById('budget-total').textContent='/ '+b.total+'€';
+  const prog=parseProg(g.progression),pv=prog!==null?prog:0;
+  document.getElementById('detail-progress-fill').style.width=pv+'%';
+  document.getElementById('detail-progress-fill').style.background=`linear-gradient(90deg,${pCol(pv)},var(--navy))`;
+  document.getElementById('detail-progress-pct').textContent=prog!==null?pv+'%':'N/A';
+}
+
+function showHome(){
+  document.getElementById('home-view').style.display='flex';
+  document.getElementById('detail-view').classList.remove('active');
+  document.getElementById('backBtn').classList.remove('visible');
+}
+
+function buildCard(g,idx){
+  const prog=parseProg(g.progression),pv=prog!==null?prog:0,pc=pCol(pv);
+  const hasPhoto = g.photo && g.photo.length > 0;
+  const ph = hasPhoto ? `<img class="card-photo" src="${g.photo}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : '';
+  const phs = hasPhoto ? 'display:none' : '';
+  const placeholderContent = '📷';
+  return`<div class="group-card" style="animation-delay:${idx*0.05}s" onclick="showGroupDetail(groups[${idx}])">
+    <div class="card-header"><div class="group-num">${g.groupNum}</div><h3>${g.groupName}</h3></div>
+    ${ph}<div class="card-photo-placeholder" style="${phs}">${placeholderContent}</div>
+    <div class="card-body">
+      <div class="card-project-name">${g.projectName||'—'}</div>
+      <div class="card-problematic">${g.problematic||''}</div>
+      <div class="progress-area">
+        <div class="progress-label"><span>Progress</span><span style="color:${pc};font-weight:700">${prog!==null?pv+'%':'N/A'}</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pv}%;background:linear-gradient(90deg,${pc},var(--navy))"></div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function loadData(){
+  document.getElementById('loading-home').style.display='flex';
+  document.getElementById('groups-top').innerHTML='';
+  // Reset bottom row but keep QR slot
+  const bot=document.getElementById('groups-bottom');
+  const qrSlot=document.getElementById('qr-slot');
+  bot.innerHTML='';
+  bot.appendChild(qrSlot);
+
+  try{
+    const resp=await fetch(SHEET_URL+'&_='+Date.now());
+    if(!resp.ok)throw new Error('Network error '+resp.status);
+    const text=await resp.text();
+    const rows=parseCSV(text);
+    groups=extractGroups(rows);
+    const{ctx}=extractGlobal(rows);
+    if(ctx)document.getElementById('context-text').textContent=ctx;
+    document.getElementById('deadline-value').textContent=weeksLeft();
+
+    const top=document.getElementById('groups-top');
+    groups.forEach((g,i)=>{
+      const card=document.createElement('div');
+      card.innerHTML=buildCard(g,i);
+      if(i<4)top.appendChild(card.firstChild);
+      else bot.insertBefore(card.firstChild,qrSlot);
+    });
+
+    renderKPIs();
+    if(FORM_URL)generateQR(FORM_URL);
+
+    const now=new Date();
+    document.getElementById('last-updated').textContent=`Updated: ${now.toLocaleDateString('en-GB')} ${now.toLocaleTimeString('en-GB')}`;
+    document.getElementById('loading-home').style.display='none';
+  }catch(e){
+    document.getElementById('loading-home').innerHTML=`
+      <div style="text-align:center;color:var(--red)">
+        <div style="font-size:2rem">⚠️</div>
+        <div style="font-family:Montserrat;font-weight:700;margin-top:.5rem">Loading error</div>
+        <div style="font-size:.78rem;margin-top:.3rem;color:var(--gray-dark)">${e.message}</div>
+        <button onclick="loadData()" style="margin-top:1rem;background:var(--navy);color:white;border:none;padding:.45rem 1rem;border-radius:7px;cursor:pointer;font-family:Montserrat;font-weight:600">Retry</button>
+      </div>`;
+  }
+}
+
+setInterval(loadData,120000);
+loadData();
+</script>
+</body>
+</html>
